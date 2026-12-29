@@ -128,13 +128,12 @@ audio{width:100%;height:34px}
  <div class="eyebrow">The little things I'll keep</div><h2>Our little<br>memory lane.</h2>
  <p class="lead">Some conversations become memories.</p>
  <div class="gallery" id="gallery">
-  <div class="polaroid"><div class="photo">First message</div><div class="caption">Where it began</div></div>
-  <div class="polaroid"><div class="photo">The confession</div><div class="caption">A little courage</div></div>
-  <div class="polaroid"><div class="photo">A favourite chat</div><div class="caption">Words worth keeping</div></div>
-  <div class="polaroid"><div class="photo">Another memory</div><div class="caption">One for the scrapbook</div></div>
+  <div class="polaroid"><div class="photo"><img src="./memory-1.jpg" alt="Where it began"></div><div class="caption">Where it began</div></div>
+  <div class="polaroid"><div class="photo"><img src="./memory-2.jpg" alt="A little courage"></div><div class="caption">A little courage</div></div>
+  <div class="polaroid"><div class="photo"><img src="./memory-3.jpg" alt="Words worth keeping"></div><div class="caption">Words worth keeping</div></div>
+  <div class="polaroid"><div class="photo"><img src="./memory-4.jpg" alt="One for the scrapbook"></div><div class="caption">One for the scrapbook</div></div>
  </div>
  <div class="uploads">
-  <label class="file-label">＋ Add chat screenshots<input id="imageUpload" type="file" accept="image/*" multiple></label>
   <label class="file-label">♫ Add soft background music<input id="musicUpload" type="file" accept="audio/*"></label>
  </div>
  <div class="player"><div class="player-title">A little soundtrack for this story</div><div id="musicName" style="font-size:11px;color:#e8d6c2;margin-bottom:8px">Add your chosen instrumental clip</div><audio id="musicPreview" controls></audio></div>
@@ -158,7 +157,6 @@ const promises=['Showing up, every day.','Annoying you, every day.','Staying you
 let pi=0;function showPromise(){$('promiseCount').textContent=`Promise ${pi+1} of ${promises.length}`;$('promiseText').textContent=promises[pi];$('nextPromise').textContent=pi===promises.length-1?'Read them again ↻':'Next promise →'}
 $('nextPromise').onclick=()=>{pi=(pi+1)%promises.length;showPromise();burst()};showPromise();
 $('toToast').onclick=()=>go('s5');$('again').onclick=()=>go('s1');
-$('imageUpload').addEventListener('change',e=>{const files=[...e.target.files];const g=$('gallery');g.innerHTML='';files.slice(0,12).forEach((f,i)=>{const card=document.createElement('div');card.className='polaroid';const ph=document.createElement('div');ph.className='photo';const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Memory '+(i+1);ph.append(im);const cap=document.createElement('div');cap.className='caption';cap.textContent=['Where it began','A little courage','Words worth keeping','One for the scrapbook'][i%4];card.append(ph,cap);card.onclick=()=>{const w=window.open();if(w){w.document.write(`<img src="${im.src}" style="max-width:100%;height:auto">`)}};g.append(card)})});
 const bg=$('bgMusic'),preview=$('musicPreview');let musicOn=false;
 $('musicUpload').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);bg.src=u;preview.src=u;$('musicName').textContent=f.name;$('musicToggle').textContent='♫';});
 function startMusic(){if(bg.src){bg.play().then(()=>{musicOn=true;$('musicToggle').textContent='♫'}).catch(()=>{})}}
