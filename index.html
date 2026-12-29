@@ -67,7 +67,7 @@ audio{width:100%;height:34px}
 <body>
 <canvas id="fx"></canvas>
 <button class="music-toggle" id="musicToggle" aria-label="Toggle music">♫</button>
-<audio id="bgMusic" loop></audio>
+<audio id="bgMusic" src="./rain-piano.m4a" preload="auto" loop></audio>
 
 <section class="scene" id="s1"><div class="inner">
  <div class="eyebrow">A little something before the new year</div>
@@ -137,7 +137,7 @@ audio{width:100%;height:34px}
   <label class="file-label">＋ Add chat screenshots<input id="imageUpload" type="file" accept="image/*" multiple></label>
   <label class="file-label">♫ Add soft background music<input id="musicUpload" type="file" accept="audio/*"></label>
  </div>
- <div class="player"><div class="player-title">A little soundtrack for this story</div><div id="musicName" style="font-size:11px;color:#e8d6c2;margin-bottom:8px">Add your chosen instrumental clip</div><audio id="musicPreview" controls></audio></div>
+ <div class="player"><div class="player-title">A little soundtrack for this story</div><div id="musicName" style="font-size:11px;color:#e8d6c2;margin-bottom:8px">Add your chosen instrumental clip</div><audio id="musicPreview" src="./rain-piano.m4a" preload="auto" controls loop></audio></div>
  <p class="final-line">I'm glad our paths crossed.<br>Happy New Year, Manisha. ♥</p>
  <button class="btn" id="again">Experience it again ↺</button>
 </div></section>
@@ -161,9 +161,20 @@ $('toToast').onclick=()=>go('s5');$('again').onclick=()=>go('s1');
 $('imageUpload').addEventListener('change',e=>{const files=[...e.target.files];const g=$('gallery');g.innerHTML='';files.slice(0,12).forEach((f,i)=>{const card=document.createElement('div');card.className='polaroid';const ph=document.createElement('div');ph.className='photo';const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Memory '+(i+1);ph.append(im);const cap=document.createElement('div');cap.className='caption';cap.textContent=['Where it began','A little courage','Words worth keeping','One for the scrapbook'][i%4];card.append(ph,cap);card.onclick=()=>{const w=window.open();if(w){w.document.write(`<img src="${im.src}" style="max-width:100%;height:auto">`)}};g.append(card)})});
 const bg=$('bgMusic'),preview=$('musicPreview');let musicOn=false;
 $('musicUpload').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);bg.src=u;preview.src=u;$('musicName').textContent=f.name;$('musicToggle').textContent='♫';});
-function startMusic(){if(bg.src){bg.play().then(()=>{musicOn=true;$('musicToggle').textContent='♫'}).catch(()=>{})}}
-document.addEventListener('click',e=>{if(e.target.closest('button')||e.target.closest('[data-wish]'))startMusic()},{once:true});
-$('musicToggle').onclick=()=>{if(!bg.src){$('musicUpload').click();return}if(bg.paused){bg.play();musicOn=true}else{bg.pause();musicOn=false}$('musicToggle').textContent=musicOn?'♫':'♪'};
+function startMusic() {
+    if (bg.paused) {
+        bg.play()
+            .then(() => {
+                musicOn = true;
+                $('musicToggle').textContent = '♫';
+            })
+            .catch(err => {
+                console.error('Music playback failed:', err);
+            });
+    }
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#musicToggle'))startMusic()},{once:true});
+$('musicToggle').onclick=()=>{if(bg.paused){startMusic()}else{bg.pause();musicOn=false;$('musicToggle').textContent='♪'}};
 const canvas=$('fx'),ctx=canvas.getContext('2d');let parts=[];function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}resize();addEventListener('resize',resize);
 function burst(){const x=innerWidth*(.2+Math.random()*.6),y=innerHeight*(.15+Math.random()*.4);for(let i=0;i<65;i++){const a=i*Math.PI*2/65,s=1+Math.random()*3.5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:55,max:65})}}
 function anim(){ctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;ctx.globalAlpha=p.life/p.max;ctx.fillStyle='#f5cf80';ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(anim)}anim();
